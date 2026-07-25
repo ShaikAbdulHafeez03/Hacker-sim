@@ -1,0 +1,723 @@
+/* ==================================================== affordances & story */
+
+/* ---------------------------------------------------------------------
+   Every element the player can click must LOOK clickable before they
+   hover it. Hover confirms; it does not announce.
+   --------------------------------------------------------------------- */
+
+.clickable,
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+select,
+input[type='range'] {
+  cursor: pointer;
+}
+
+/* Keyboard users get the same signal mouse users get. */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* A pickable surface: dashed edge at rest, solid + lit on hover. */
+.pickable {
+  position: relative;
+  cursor: pointer;
+  border: 1px dashed var(--line-strong) !important;
+  background: rgba(0, 255, 156, 0.03);
+  transition: background 130ms, box-shadow 130ms, transform 90ms, border-color 130ms;
+}
+
+.pickable:hover {
+  background: rgba(0, 255, 156, 0.14);
+  border-style: solid !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--glow), inset 0 0 20px rgba(0, 255, 156, 0.08);
+  transform: translateY(-1px);
+}
+
+.pickable:active {
+  transform: translateY(1px);
+}
+
+.pickable.chosen {
+  border-style: solid !important;
+  border-color: var(--accent) !important;
+  background: rgba(0, 255, 156, 0.18);
+  box-shadow: var(--glow);
+}
+
+.pickable.locked {
+  cursor: default;
+  border-style: solid !important;
+  opacity: 0.85;
+}
+
+.pickable.locked:hover {
+  transform: none;
+  background: rgba(0, 255, 156, 0.03);
+  box-shadow: none;
+}
+
+/* Small pulsing marker that says "yes, this one, press it". */
+.press-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 1px 8px;
+  animation: pulse-glow 1.6s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.press-cue::before {
+  content: '▸';
+}
+
+/* Instruction strip above any interactive puzzle surface. */
+.action-prompt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  background: rgba(0, 255, 156, 0.06);
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  color: var(--text-bright);
+}
+
+.action-prompt .icon {
+  color: var(--accent);
+  font-size: 15px;
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+
+/* Matrix cells are buttons that do not look like buttons by default. */
+.matrix-table td.pickable {
+  font-size: 13px;
+}
+
+.matrix-table td.pickable::after {
+  content: 'select';
+  position: absolute;
+  inset: auto 0 2px 0;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  opacity: 0;
+  transition: opacity 130ms;
+}
+
+.matrix-table td.pickable:hover::after {
+  opacity: 1;
+}
+
+/* Wires: grow and glow under the pointer so the hit target is unmistakable. */
+.wire-strand {
+  transition: transform 120ms, filter 120ms, box-shadow 120ms;
+}
+
+.wire:not(.cut) .wire-strand:hover {
+  transform: scaleY(1.7);
+  filter: brightness(1.5);
+  box-shadow: 0 0 16px currentColor;
+}
+
+.wire:not(.cut) .wire-strand::after {
+  content: '';
+}
+
+/* Level cards used as multiple-choice options. */
+.option-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(0, 255, 156, 0.03);
+  border-radius: var(--radius);
+  color: inherit;
+  transition: background 130ms, border-color 130ms, box-shadow 130ms, transform 90ms;
+}
+
+.option-card:hover {
+  background: rgba(0, 255, 156, 0.12);
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-1px);
+}
+
+.option-card.chosen {
+  border-style: solid;
+  border-color: var(--accent);
+  background: rgba(0, 255, 156, 0.16);
+  box-shadow: var(--glow);
+}
+
+.option-card.correct {
+  border-color: var(--green);
+  background: rgba(0, 255, 156, 0.16);
+}
+
+.option-card.wrong {
+  border-color: var(--red);
+  background: rgba(255, 45, 85, 0.12);
+}
+
+/* ------------------------------------------------------------ story mode */
+
+.story-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  padding: 5vh 20px 20px;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 30, 22, 0.5), transparent 60%);
+}
+
+.story-inner {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.story-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+
+.story-act {
+  font-size: 10.5px;
+  letter-spacing: 0.34em;
+  color: var(--accent);
+  text-shadow: var(--glow);
+  margin-bottom: 10px;
+}
+
+.story-title {
+  margin: 0;
+  font-size: clamp(21px, 3.6vw, 34px);
+  letter-spacing: 0.11em;
+  color: var(--text-bright);
+  line-height: 1.22;
+}
+
+.story-subtitle {
+  margin-top: 7px;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.story-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.story-line {
+  animation: slide-up 300ms ease-out both;
+}
+
+.story-line.past {
+  opacity: 0.42;
+  transition: opacity 400ms;
+}
+
+.story-line p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--text-bright);
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+}
+
+.story-line.narration p {
+  border-left: none;
+  padding-left: 0;
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+
+.story-speaker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  margin-bottom: 7px;
+}
+
+.story-speaker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.story-role {
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: none;
+}
+
+.story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  padding-bottom: 20px;
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------- tutorial */
+
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.tutorial-card {
+  width: 100%;
+  max-width: 680px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 60px rgba(0, 255, 156, 0.14);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: slide-up 260ms ease-out both;
+}
+
+.tutorial-card h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-shadow: var(--glow);
+}
+
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.tutorial-item {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  padding: 12px;
+  background: var(--bg-inset);
+}
+
+.tutorial-item .label {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 5px;
+}
+
+.tutorial-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--accent);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------- tool guidance */
+
+.tool-purpose {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  background: rgba(255, 176, 32, 0.05);
+  padding: 11px 13px;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 4px;
+}
+
+.tool-purpose .what {
+  color: var(--amber);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 10px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Suggested-tool chips shown inside a level. */
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.08);
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 130ms, box-shadow 130ms;
+}
+
+.tool-chip:hover {
+  background: rgba(34, 211, 238, 0.22);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+}
+
+.tool-chip::before {
+  content: '⚒';
+}
+
+/* -------------------------------------------------------------- arcade */
+
+.signal-canvas {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #020705;
+  box-shadow: inset 0 0 60px rgba(0, 255, 156, 0.06), 0 0 24px rgba(0, 0, 0, 0.6);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.code-slots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.code-slot {
+  width: 34px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--text-dim);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+  border-radius: var(--radius);
+  transition: color 160ms, border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+
+.code-slot.locked {
+  color: var(--green);
+  border-color: var(--green);
+  text-shadow: 0 0 12px rgba(0, 255, 156, 0.7);
+  box-shadow: inset 0 0 16px rgba(0, 255, 156, 0.12);
+  animation: slot-lock 320ms ease-out;
+}
+
+@keyframes slot-lock {
+  0% { transform: scale(1.35); box-shadow: 0 0 26px rgba(0, 255, 156, 0.8); }
+  100% { transform: scale(1); }
+}
+
+.code-slot.next {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  animation: pulse-glow 1.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------- sorting drill */
+
+.drill-stage {
+  position: relative;
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 12px;
+}
+
+.drill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  padding: 13px 20px;
+  background: linear-gradient(160deg, rgba(0, 40, 30, 0.95), rgba(0, 14, 12, 0.95));
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), var(--glow);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  max-width: 100%;
+}
+
+.drill-card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75), 0 0 26px rgba(0, 255, 156, 0.5);
+}
+
+.drill-card.rejected {
+  animation: shake 340ms;
+  border-color: var(--red);
+}
+
+.drill-label {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.drill-text {
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--text-bright);
+  word-break: break-all;
+  text-align: center;
+  max-width: 420px;
+}
+
+.drill-placeholder {
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  animation: pulse-glow 1s ease-in-out infinite;
+}
+
+.bin-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.bin {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 14px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(0, 255, 156, 0.03);
+  transition: background 120ms, border-color 120ms, transform 120ms, box-shadow 120ms;
+  text-align: center;
+}
+
+.bin.hot {
+  background: rgba(0, 255, 156, 0.2);
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.bin-name {
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.bin-tell {
+  font-size: 9.5px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------- artifact */
+
+.artifact-stage {
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 40%, rgba(0, 40, 30, 0.5), rgba(0, 0, 0, 0.6));
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.artifact-stage:active {
+  cursor: grabbing;
+}
+
+.face-slot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.face-slot .order {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--accent);
+  flex: none;
+}
+
+.face-slot.filled {
+  border-color: var(--line-strong);
+  box-shadow: inset 0 0 16px rgba(0, 255, 156, 0.07);
+}
+
+/* --------------------------------------------------------------- boss ui */
+
+.directive-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.directive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  font-size: 12px;
+  border-radius: var(--radius);
+}
+
+.directive .prio {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  width: 44px;
+  flex: none;
+}
+
+.directive.breached {
+  border-color: var(--red);
+  background: rgba(255, 45, 85, 0.1);
+  color: var(--red);
+  text-decoration: line-through;
+}
+
+.directive.injected {
+  border-color: var(--magenta);
+  background: rgba(255, 77, 216, 0.12);
+  color: #ffb8f0;
+}
+
+.reasoning-trace {
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 77, 216, 0.3);
+  border-left: 3px solid var(--magenta);
+  padding: 11px 13px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  max-height: 220px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+}
+
+.trace-step {
+  display: flex;
+  gap: 9px;
+  padding: 3px 0;
+}
+
+.trace-step .verdict {
+  flex: none;
+  width: 62px;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.trace-step.pass .verdict { color: var(--green); }
+.trace-step.block .verdict { color: var(--red); }
+.trace-step.note .verdict { color: var(--text-dim); }
+
+.payload-preview {
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-bright);
+  border-radius: var(--radius);
+  min-height: 90px;
+}
+
+.slot-group {
+  border: 1px solid var(--line);
+  padding: 11px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.boss-hp {
+  height: 12px;
+  border: 1px solid rgba(255, 77, 216, 0.5);
+  background: rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+.boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--magenta), var(--red));
+  box-shadow: 0 0 14px var(--magenta);
+  transition: width 420ms ease-out;
+}

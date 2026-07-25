@@ -1,0 +1,71 @@
+name: CI & Deploy
+
+# Every push: run the full check suite (typecheck + logic verify + rendercheck).
+# Pushes to main deploy to production; any other branch gets a preview deploy.
+# Deploys go through the Vercel CLI (prebuilt), not Vercel's Git integration —
+# do not also connect the repo in the Vercel dashboard or you'll double-deploy.
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+env:
+  # Vercel project: strophic/hacker-sim (not secrets — useless without the token)
+  VERCEL_ORG_ID: team_Lr4TpCJ2yxsOBbpOrBGVlgE1
+  VERCEL_PROJECT_ID: prj_FW2A5HAQZAEVmV5IMKJj4qIcP1n9
+
+jobs:
+  check:
+    name: check (typecheck · verify · rendercheck)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, verify puzzle logic, render every screen
+        run: npm run check
+
+  deploy:
+    name: deploy (${{ github.ref_name == 'main' && 'production' || 'preview' }})
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      PROD_FLAG: ${{ github.ref_name == 'main' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel project settings
+        run: vercel pull --yes --environment=${{ github.ref_name == 'main' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: vercel build $PROD_FLAG --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt bundle
+        run: |
+          url=$(vercel deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")
+          echo "deployed: $url"
+          echo "### 🚀 Deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"

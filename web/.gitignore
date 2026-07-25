@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.verify-dist/
+*.tsbuildinfo
+.vite/
+
+.vercel
+.env*
