@@ -69,10 +69,6 @@ players can verify the implementation against the browser's own.
 hacker_sim/
 ├── README.md            repo overview, points into web/
 ├── PRODUCT.md           this document
-├── main.py              ┐
-├── scripts/             │ original pygame prototype (title screen only)
-├── assets/              │ kept for reference — nothing in web/ depends on it
-├── levels/              ┘ still runs with `uv run main.py`
 └── web/                 THE GAME — everything below lives here
     ├── index.html       single entry point
     ├── package.json
