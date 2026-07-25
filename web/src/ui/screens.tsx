@@ -68,7 +68,6 @@ export function BootScreen() {
 
 /* ------------------------------------------------------------ mobile gate */
 
-/** Phones (and small touch tablets) can't fit the workstation layout. */
 const MOBILE_QUERY = '(max-width: 767px), ((pointer: coarse) and (max-width: 1023px))'
 
 export function useIsMobileDevice(): boolean {

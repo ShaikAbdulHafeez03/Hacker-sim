@@ -1,9 +1,7 @@
 name: CI & Deploy
 
-# Every push: run the full check suite (typecheck + logic verify + rendercheck).
-# Pushes to main deploy to production; any other branch gets a preview deploy.
-# Deploys go through the Vercel CLI (prebuilt), not Vercel's Git integration —
-# do not also connect the repo in the Vercel dashboard or you'll double-deploy.
+# CLI-based deploys — keep the repo disconnected from Vercel's Git integration
+# or every push deploys twice. main → production, other branches → preview.
 
 on:
   push:
@@ -11,7 +9,6 @@ on:
   workflow_dispatch:
 
 env:
-  # Vercel project: strophic/hacker-sim (not secrets — useless without the token)
   VERCEL_ORG_ID: team_Lr4TpCJ2yxsOBbpOrBGVlgE1
   VERCEL_PROJECT_ID: prj_FW2A5HAQZAEVmV5IMKJj4qIcP1n9
 

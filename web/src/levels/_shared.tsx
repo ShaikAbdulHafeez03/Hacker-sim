@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LevelApi, TerminalTone } from '@/engine/types'
 
-/**
- * Helpers shared by every level. Keeping the boilerplate here means a new level
- * file is almost entirely puzzle logic.
- */
-
-/**
- * Fires once per level mount, even under React StrictMode's double-invoke in
- * development — otherwise every intro line would print twice.
- */
+/** Fires once per mount, even under StrictMode's double-invoke. */
 export function useIntro(lines: [string, TerminalTone?][], api: LevelApi) {
   const fired = useRef(false)
   useEffect(() => {
@@ -20,7 +12,6 @@ export function useIntro(lines: [string, TerminalTone?][], api: LevelApi) {
   }, [api])
 }
 
-/** Countdown that reports every whole second and fires once at zero. */
 export function useCountdown(seconds: number, onExpire: () => void, running = true) {
   const [remaining, setRemaining] = useState(seconds)
   const expired = useRef(false)
@@ -52,7 +43,6 @@ export function formatClock(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-/** Multi-stage progress rail used by the longer levels. */
 export function StageRail({
   stages,
   current,
@@ -88,7 +78,6 @@ export function StageRail({
   )
 }
 
-/** Standard level intro block: what you are looking at and what you must do. */
 export function Objective({ children }: { children: ReactNode }) {
   return (
     <div
@@ -100,7 +89,6 @@ export function Objective({ children }: { children: ReactNode }) {
   )
 }
 
-/** Collapsible reference card — the in-level "manual". */
 export function Manual({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
@@ -117,7 +105,6 @@ export function Manual({ title, children }: { title: string; children: ReactNode
   )
 }
 
-/** Small labelled readout used all over the levels. */
 export function Readout({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) {
   return (
     <div className="stack sm" style={{ gap: 3 }}>

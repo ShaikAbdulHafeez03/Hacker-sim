@@ -5,18 +5,7 @@ import { DataBlock, SectionHeading } from '@/ui/primitives'
 import type { LevelDefinition, LevelProps } from '@/engine/types'
 import { Objective, useIntro } from './_shared'
 
-/**
- * SIGNAL INTERCEPT — a catch-and-decode arcade round.
- *
- * The broadcast rains encrypted glyphs. The player drives a decoder dish along
- * the bottom; whatever passes through the dish is shifted by the dish's dial
- * setting. Catch glyphs that decode to the next letter of the access code and
- * they lock into the readout.
- *
- * The point is that the shift stops being an abstract number and becomes a
- * thing you tune with your hands. Get it wrong and you physically watch the
- * wrong letters come out.
- */
+// SIGNAL INTERCEPT — catch falling glyphs, decode them with a tunable dish.
 
 const CODES = ['FIREWALL', 'LANTERN', 'MIDNIGHT', 'SPARROW', 'BASALT', 'KESTREL', 'OBSIDIAN', 'HALCYON']
 
@@ -87,11 +76,10 @@ function SignalCatcher({
   active,
   onCatch,
 }: {
-  /** letters that can rain down */
   ciphertextPool: string[]
-  /** the glyph on the wire that actually carries the next letter (highlighted) */
+  /** ciphertext glyph carrying the next letter (highlighted) */
   neededGlyph: string | null
-  /** the plaintext letter the dish must output for a catch to count */
+  /** plaintext letter the dish must output for a catch to count */
   neededPlain: string | null
   dishShift: number
   active: boolean
@@ -99,8 +87,7 @@ function SignalCatcher({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  // Mutable game state lives in refs so the animation loop is created once and
-  // never restarted by a React re-render.
+  // refs so the rAF loop is created once and never restarted by a re-render
   const shiftRef = useRef(dishShift)
   shiftRef.current = dishShift
   const neededRef = useRef(neededGlyph)
@@ -144,8 +131,7 @@ function SignalCatcher({
     const spawn = () => {
       const pool = poolRef.current
       if (!pool.length) return
-      // Bias toward the glyph the player currently needs, so the round keeps
-      // moving instead of becoming a waiting game.
+      // bias toward the glyph the player needs so the round keeps moving
       const needed = neededRef.current
       const ch = needed && Math.random() < 0.42 ? needed : pool[Math.floor(Math.random() * pool.length)]
       game.glyphs.push({
@@ -202,8 +188,6 @@ function SignalCatcher({
         const inBand = glyph.y >= DISH_Y - 6 && glyph.y <= DISH_Y + DISH_H
         if (inBand && glyph.x >= dishLeft && glyph.x <= dishRight && activeRef.current) {
           glyph.dead = true
-          // Whatever comes out of the dish is what counts. A mistuned dial
-          // mangles even the right glyph, which is the entire lesson.
           const decoded = caesar(glyph.ch, -shiftRef.current)
           const correct = !!plainRef.current && decoded === plainRef.current
           onCatchRef.current({ glyph: glyph.ch, decoded, correct })
@@ -258,7 +242,6 @@ function SignalCatcher({
 
       ctx.clearRect(-20, -20, W + 40, H + 40)
 
-      // Backdrop: falling-signal column hints.
       ctx.fillStyle = 'rgba(0, 12, 9, 0.55)'
       ctx.fillRect(0, 0, W, H)
       ctx.strokeStyle = 'rgba(0, 255, 156, 0.05)'
@@ -275,13 +258,12 @@ function SignalCatcher({
         ctx.fillRect(0, 0, W, H)
       }
 
-      // Emitter.
       ctx.fillStyle = 'rgba(0, 255, 156, 0.5)'
       ctx.font = '11px ui-monospace, monospace'
       ctx.textAlign = 'center'
       ctx.fillText('◄ BROADCAST TOWER — ENCRYPTED CARRIER ►', W / 2, 20)
 
-      // Falling glyphs.
+      // glyphs
       ctx.font = 'bold 30px ui-monospace, monospace'
       ctx.textBaseline = 'middle'
       for (const glyph of game.glyphs) {
@@ -293,7 +275,7 @@ function SignalCatcher({
         ctx.shadowBlur = 0
       }
 
-      // Catch line.
+      // catch line
       ctx.strokeStyle = 'rgba(0, 255, 156, 0.18)'
       ctx.setLineDash([6, 8])
       ctx.beginPath()
@@ -302,7 +284,7 @@ function SignalCatcher({
       ctx.stroke()
       ctx.setLineDash([])
 
-      // The dish.
+      // dish
       const dl = game.dishX - DISH_W / 2
       ctx.fillStyle = 'rgba(0, 255, 156, 0.12)'
       ctx.strokeStyle = '#00ff9c'
@@ -312,14 +294,12 @@ function SignalCatcher({
       ctx.fill()
       ctx.stroke()
 
-      // Aperture markings + the live dial value.
       ctx.fillStyle = '#04120d'
       ctx.fillRect(dl + 8, DISH_Y + 6, DISH_W - 16, DISH_H - 12)
       ctx.fillStyle = '#00ff9c'
       ctx.font = 'bold 15px ui-monospace, monospace'
       ctx.fillText(`SHIFT ${String(shiftRef.current).padStart(2, '0')}`, game.dishX, DISH_Y + DISH_H / 2)
 
-      // Support struts.
       ctx.strokeStyle = 'rgba(0, 255, 156, 0.35)'
       ctx.lineWidth = 2
       ctx.beginPath()
@@ -329,7 +309,6 @@ function SignalCatcher({
       ctx.lineTo(dl + DISH_W - 4, H - 8)
       ctx.stroke()
 
-      // Particles and floaters.
       for (const p of game.particles) {
         ctx.globalAlpha = Math.max(0, p.life)
         ctx.fillStyle = p.colour
@@ -382,7 +361,6 @@ function SignalCatcher({
     }
   }, [])
 
-  // Keyboard control, kept outside the loop effect so it always sees fresh refs.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
@@ -433,10 +411,8 @@ function Level01({ api, seed }: LevelProps) {
 
   const done = captured.length >= puzzle.code.length
   const nextPlain = done ? null : puzzle.code[captured.length]
-  // The glyph on the wire that decodes to the letter we still need.
   const neededGlyph = nextPlain ? caesar(nextPlain, puzzle.shift) : null
 
-  // Letters that can rain down: the alphabet of the intercepted message.
   const pool = useMemo(() => {
     const letters = new Set(puzzle.ciphertext.replace(/[^A-Z]/g, '').split(''))
     return [...letters]
