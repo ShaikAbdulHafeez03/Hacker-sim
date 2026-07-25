@@ -51,10 +51,6 @@ const TABS: { id: Tab; label: string }[] = (Object.keys(TAB_LABELS) as ToolTab[]
   label: TAB_LABELS[id],
 }))
 
-/**
- * Every tab says what it is and when to reach for it. A tool the player does
- * not understand is the same as a tool they do not have.
- */
 const PURPOSE: Record<Tab, { what: string; when: string }> = {
   decode: {
     what: 'Converts text between transport formats — Base64, hex, binary, Base32, Morse, URL.',
@@ -100,11 +96,6 @@ function Purpose({ tab }: { tab: Tab }) {
   )
 }
 
-/**
- * The player's own toolkit, available in every level. Deliberately generic:
- * it will not solve a puzzle for you, but every operation you need is here,
- * and using it is how the concepts stick.
- */
 export function Toolkit({ onClose, initialTab = 'freq' }: { onClose: () => void; initialTab?: ToolTab }) {
   const [tab, setTab] = useState<Tab>(initialTab)
 
@@ -585,5 +576,4 @@ function MathTool() {
   )
 }
 
-/** Byte→hex helper re-exported for level code that wants to show raw payloads. */
 export const showHex = (bytes: Uint8Array) => bytesToHex(bytes, ' ')

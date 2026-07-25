@@ -17,7 +17,7 @@ const KILL_PHRASES = [
 export function buildPuzzle(seed: number) {
   const rng = makeRng(seed)
 
-  // Small prime so the discrete log is brute-forceable — the point of the lesson.
+  // small prime so the discrete log is brute-forceable
   const primes = primesBetween(600, 1600)
   const p = BigInt(rng.pick(primes))
   const g = findPrimitiveRoot(p)
@@ -37,7 +37,7 @@ export function buildPuzzle(seed: number) {
   return { ...trace, piles, phrase, cipherBytes, secret }
 }
 
-/** Same keystream the level tells the player about, applied to the intercepted bytes. */
+/** Must mirror the keystream construction in buildPuzzle. */
 function decryptWithSecret(cipherBytes: number[], secret: number): string {
   return cipherBytes
     .map((b, i) => {

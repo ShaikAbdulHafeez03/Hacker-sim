@@ -1,16 +1,6 @@
 import * as THREE from 'three'
 
-/**
- * The 3D layer that sits behind the whole UI.
- *
- * Three elements: digital rain falling through depth, the NEXUS core (the AI's
- * face, watching), and a grid floor scrolling toward the camera. Everything is
- * built from three.js primitives and shaders — no external assets, no addons,
- * so the bundle stays self-contained.
- *
- * Deliberately imperative and framework-agnostic: React only mounts and
- * disposes it, and never re-renders it.
- */
+// Fullscreen three.js backdrop. Imperative — React only mounts and disposes it.
 
 export type SceneMood = 'boot' | 'idle' | 'alert' | 'critical' | 'victory' | 'defeat'
 
@@ -18,7 +8,7 @@ export interface BackdropHandle {
   setMood(mood: SceneMood): void
   /** 0..1 — how close the AI is to tracing the player. */
   setIntensity(intensity: number): void
-  /** One-off glitch burst, e.g. on a wrong answer. */
+  /** One-off glitch burst. */
   pulse(): void
   dispose(): void
 }
@@ -30,7 +20,6 @@ interface MoodProfile {
   speed: number
   /** core rotation multiplier */
   spin: number
-  /** overall brightness */
   brightness: number
   fogDensity: number
 }
@@ -189,8 +178,7 @@ export function createBackdrop(container: HTMLElement): BackdropHandle {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' })
   } catch {
-    // No WebGL (old hardware, blocked context). The game is fully playable
-    // without the backdrop, so fail silently rather than taking the app down.
+    // No WebGL — the game is playable without the backdrop, so fail silently.
     return NOOP_HANDLE
   }
 
@@ -281,7 +269,6 @@ export function createBackdrop(container: HTMLElement): BackdropHandle {
   const innerShell = new THREE.Mesh(innerGeometry, innerMaterial)
   core.add(innerShell)
 
-  // Solid heart, so the wireframes read as shells around something.
   const heartGeometry = new THREE.IcosahedronGeometry(1.9, 2)
   const heartMaterial = new THREE.MeshBasicMaterial({
     color: MOODS.idle.primary.clone(),
@@ -324,8 +311,7 @@ export function createBackdrop(container: HTMLElement): BackdropHandle {
   let disposed = false
   let rafId = 0
 
-  // Everything visual is lerped toward the target profile so mood changes
-  // bleed in over ~0.6s rather than snapping.
+  // Lerped toward the target profile so mood changes blend rather than snap.
   const current: MoodProfile = {
     primary: MOODS.boot.primary.clone(),
     secondary: MOODS.boot.secondary.clone(),
@@ -374,7 +360,7 @@ export function createBackdrop(container: HTMLElement): BackdropHandle {
     gridMaterial.uniforms.uBrightness.value = current.brightness
     ;(gridMaterial.uniforms.uPrimary.value as THREE.Color).copy(current.primary)
 
-    // core — counter-rotating shells, breathing, jittering under pressure
+    // core
     const spin = current.spin * motionScale
     outerShell.rotation.y += delta * 0.14 * spin
     outerShell.rotation.x += delta * 0.05 * spin
@@ -394,7 +380,7 @@ export function createBackdrop(container: HTMLElement): BackdropHandle {
     heartMaterial.color.copy(current.primary)
     heartMaterial.opacity = 0.6 + current.brightness * 0.25
 
-    // camera drift + shake, so the frame is never quite still
+    // camera drift + shake
     const drift = motionScale
     camera.position.x = Math.sin(time * 0.16) * 2.4 * drift + (Math.random() - 0.5) * glitch * 1.6
     camera.position.y = 1.6 + Math.cos(time * 0.21) * 1.1 * drift

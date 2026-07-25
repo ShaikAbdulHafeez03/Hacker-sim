@@ -7,14 +7,6 @@ import { SectionHeading } from '@/ui/primitives'
 import type { LevelDefinition, LevelProps } from '@/engine/types'
 import { Manual, Objective, useIntro } from './_shared'
 
-/**
- * The physical artifact level.
- *
- * Vance machined his last secret into a block of steel because steel has no
- * audit log. The player must physically rotate it to read all six faces, work
- * out the ordering from the engraved bytes, then press the faces in sequence.
- */
-
 const MESSAGE_SETS: string[][] = [
   ['THE PATH', 'IS NOT IN', 'THE CODE', 'IT IS IN', 'HOW THE', 'THING READS'],
   ['NOT A BUG', 'IN THE', 'SOURCE', 'A FLAW IN', 'WHAT IT', 'CALLS TRUE'],
@@ -33,12 +25,11 @@ export function buildPuzzle(seed: number) {
   const fragments = MESSAGE_SETS[setIndex]
   const phrase = PHRASES[setIndex]
 
-  // Six distinct byte values; ascending order spells the message.
+  // six distinct byte values; ascending order spells the message
   const bytes = rng.shuffle(Array.from({ length: 40 }, (_, i) => i * 6 + 7)).slice(0, 6)
   const ascending = [...bytes].sort((a, b) => a - b)
 
-  // Face i shows the byte that belongs to fragment i, then the faces are shuffled
-  // onto the cube so reading order and physical order never match.
+  // faces get shuffled onto the cube so reading order and physical order never match
   const faces: ArtifactFace[] = fragments.map((fragment, i) => ({
     id: `face-${i}`,
     glyph: `0x${ascending[i].toString(16).toUpperCase().padStart(2, '0')}`,

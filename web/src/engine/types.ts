@@ -1,15 +1,6 @@
 import type { ComponentType } from 'react'
 
-/**
- * Level contract.
- *
- * A level is just a React component plus metadata. It receives a `LevelApi` to
- * report success, failure and narration, and a deterministic `seed` so the same
- * save file always produces the same puzzle. Everything else — layout, custom
- * widgets, 3D props, wire cutters — is the level's own business.
- *
- * To add a level: drop a file in src/levels/ and register it in registry.ts.
- */
+// A level is a React component plus metadata; new levels get registered in registry.ts.
 
 export type Difficulty = 'TRIVIAL' | 'EASY' | 'MODERATE' | 'HARD' | 'BRUTAL' | 'NIGHTMARE'
 
@@ -21,7 +12,7 @@ export type CodexCategory =
   | 'Game Theory'
   | 'Systems'
 
-/** A lesson unlocked by clearing a level. This is the "you actually learned something" payload. */
+/** Lesson unlocked by clearing a level. */
 export interface CodexEntry {
   id: string
   title: string
@@ -38,19 +29,14 @@ export interface Hint {
   text: string
 }
 
-/** Everything a level can do to the outside world. */
 export interface LevelApi {
-  /** Puzzle solved. Advances the campaign. */
   solve(): void
-  /** Wrong answer. Adds trace and lets NEXUS gloat. */
+  /** Wrong answer; adds trace. */
   fail(reason?: string): void
-  /** Write a line to the shared terminal feed. */
   log(line: string, tone?: TerminalTone): void
-  /** Make NEXUS say something. */
   aiSays(line: string): void
-  /** Directly adjust the trace meter (0-100). */
+  /** Adjust the trace meter (0-100). */
   addTrace(amount: number): void
-  /** Trigger a screen/3D glitch burst. */
   glitch(): void
   seed: number
 }
@@ -84,13 +70,10 @@ export interface LevelDefinition {
   codename: string
   title: string
   difficulty: Difficulty
-  /** Shown on the level card, and in the codex index. */
   concepts: string[]
-  /** Mission briefing, one string per line. */
+  /** One string per line. */
   briefing: string[]
-  /** NEXUS's opening taunt(s). */
   aiIntro: string[]
-  /** What NEXUS says when you beat it. */
   aiDefeat: string
   /** Seconds before trace maxes out on its own. Omit for untimed levels. */
   timeLimitSec?: number
@@ -98,10 +81,7 @@ export interface LevelDefinition {
   tracePerSecond?: number
   hints: Hint[]
   codex: CodexEntry[]
-  /**
-   * Toolkit tabs this mission expects you to use. Rendered as one-click chips
-   * above the puzzle so nobody has to guess which instrument applies.
-   */
+  /** Toolkit tabs surfaced as chips above the puzzle. */
   tools?: ToolTab[]
   Component: ComponentType<LevelProps>
 }

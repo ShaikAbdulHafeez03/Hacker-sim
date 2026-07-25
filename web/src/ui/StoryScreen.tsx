@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ACTS, SPEAKERS, type StoryBeat } from '@/story/script'
 
-/**
- * Cinematic beat player. One line at a time, click or space to advance;
- * clicking mid-line completes it instantly rather than making you wait.
- */
 export function StoryScreen({ beat, onDone }: { beat: StoryBeat; onDone: () => void }) {
   const [lineIndex, setLineIndex] = useState(0)
   const [charCount, setCharCount] = useState(0)
@@ -15,7 +11,6 @@ export function StoryScreen({ beat, onDone }: { beat: StoryBeat; onDone: () => v
   const isTyping = charCount < fullText.length
   const isLastLine = lineIndex >= beat.lines.length - 1
 
-  // Typewriter for the active line.
   useEffect(() => {
     setCharCount(0)
     if (!fullText) return

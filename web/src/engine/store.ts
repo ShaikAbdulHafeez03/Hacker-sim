@@ -114,7 +114,7 @@ export const useGame = create<GameState>((set, get) => ({
     })
   },
 
-  /** Called from the debrief screen — plays the closing beat, then advances. */
+  /** Plays the closing beat (if any), then advances. */
   finishDebrief: () => {
     const level = levelByIndex(get().currentIndex)
     const after = level ? beatsFor(level.id).after : undefined
@@ -290,11 +290,7 @@ export function levelSeed(runSeed: number, levelId: string): number {
   return (seedFromString(levelId) ^ runSeed) >>> 0
 }
 
-/**
- * Builds the api object handed to a level component. Every method reads the
- * store lazily so the object stays referentially stable across renders and can
- * safely be memoised by the level.
- */
+/** Methods read the store lazily so the api object stays referentially stable across renders. */
 export function makeLevelApi(seed: number): LevelApi {
   return {
     seed,

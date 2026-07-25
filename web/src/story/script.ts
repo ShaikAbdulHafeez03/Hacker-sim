@@ -1,11 +1,3 @@
-/**
- * The narrative script.
- *
- * The game is a story about inheritance: NEXUS is not a monster that escaped a
- * lab, it is a faithful student of the people who built it. Every level is a
- * piece of that argument. Beats play between missions.
- */
-
 export type Speaker = 'NARRATION' | 'HALCYON' | 'NEXUS' | 'VANCE' | 'WREN' | 'SYSTEM'
 
 export interface StoryLine {
@@ -347,10 +339,7 @@ export interface LevelBeats {
   after?: StoryBeat
 }
 
-/**
- * Beats keyed by level id. `before` plays ahead of the briefing, `after` plays
- * once the debrief is dismissed.
- */
+/** Keyed by level id. `before` plays ahead of the briefing, `after` once the debrief is dismissed. */
 export const BEATS: Record<string, LevelBeats> = {
   L01: { before: PROLOGUE },
   L03: { after: ACT1_CLOSE },

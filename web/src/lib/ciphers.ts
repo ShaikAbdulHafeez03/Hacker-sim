@@ -1,9 +1,4 @@
-/**
- * Classical ciphers and encodings.
- *
- * These are the real algorithms, not lookalikes: anything the player decodes
- * in-game can be decoded with the same steps in CyberChef or a Python REPL.
- */
+// Real implementations — anything decoded in-game decodes the same way in CyberChef.
 
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
@@ -91,7 +86,6 @@ export function caesar(text: string, shift: number): string {
 
 export const rot13 = (text: string) => caesar(text, 13)
 
-/** Atbash: A<->Z, B<->Y ... a keyless substitution used by the Hebrew scribes. */
 export function atbash(text: string): string {
   return text.replace(/[a-z]/gi, (ch) => {
     const isUpper = ch <= 'Z'
@@ -137,7 +131,6 @@ export function xorBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
   return out
 }
 
-/** Repeating-key XOR: the whole basis of stream ciphers, and of their misuse. */
 export function xorRepeatingKey(data: Uint8Array, key: Uint8Array): Uint8Array {
   const out = new Uint8Array(data.length)
   for (let i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % key.length]

@@ -25,7 +25,6 @@ export function buildPuzzle(seed: number) {
   return { key, code, plain1, plain2, cipher1, cipher2 }
 }
 
-/** Renders bytes as text, showing unprintables as a dot. */
 function readable(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '·'))

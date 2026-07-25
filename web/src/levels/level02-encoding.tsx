@@ -26,7 +26,7 @@ const SECRETS = [
 ]
 const CODES = ['TUNGSTEN', 'MERIDIAN', 'BLACKWELL', 'CINDERFALL', 'NIGHTJAR', 'ARGENTUM']
 
-/** Wrapped plaintext → base32 → base64 → hex. Each layer has a distinct alphabet. */
+/** plaintext → base32 → base64 → hex */
 export function buildPuzzle(seed: number) {
   const rng = makeRng(seed)
   const code = rng.pick(CODES)
@@ -54,10 +54,7 @@ const OPS: Op[] = [
   { id: 'reverse', label: 'reverse', fn: (s) => [...s].reverse().join('') },
 ]
 
-/**
- * Alphabet fingerprinting. Order matters — binary is a subset of hex, and
- * base32 is a subset of base64.
- */
+/** Order matters: binary is a subset of hex, base32 a subset of base64. */
 export function fingerprint(value: string): { name: string; detail: string } {
   const s = value.trim()
   if (!s) return { name: 'empty', detail: 'nothing to analyse' }
@@ -89,11 +86,7 @@ const BINS: { id: FormatId; label: string; tell: string }[] = [
   { id: 'MORSE', label: 'morse', tell: 'dots and dashes' },
 ]
 
-/**
- * Seven characters minimum: Base64 of a shorter word is only eight characters,
- * which is too short to distinguish from plain text and gets fingerprinted as
- * PLAINTEXT rather than BASE64.
- */
+// 7+ letters each — base64 of anything shorter fingerprints as PLAINTEXT
 const DRILL_WORDS = [
   'TERMINAL', 'REGISTRY', 'PROTOCOL', 'FRAGMENT', 'SPECTRUM', 'CHANNEL',
   'GATEWAY', 'PAYLOAD', 'CHECKSUM', 'MANIFEST', 'ARTIFACT', 'SEQUENCE',
@@ -115,15 +108,7 @@ function encodeAs(word: string, format: FormatId): string {
   }
 }
 
-/**
- * Eight samples, at least one of every format.
- *
- * Encodings genuinely overlap — a Base32 string using only A-F and 2-7 is also
- * valid hex, and a Base64 string of only uppercase letters is also valid
- * Base32. A sample whose character set does not identify it uniquely would be
- * an unfair question, so every candidate is round-tripped through the same
- * fingerprint the player is being taught and discarded unless it agrees.
- */
+/** Every sample must fingerprint unambiguously, or the card is unanswerable. */
 export function buildSamples(seed: number): Sample[] {
   const rng = makeRng(seed ^ 0x5bf03635)
   const formats: FormatId[] = ['HEX', 'BASE64', 'BASE32', 'BINARY', 'MORSE']
@@ -149,8 +134,6 @@ export function buildSamples(seed: number): Sample[] {
   const out: Sample[] = []
   for (const format of wanted) {
     const sample = pickFor(format, out.length)
-    // If no word in the list encodes unambiguously in this format, fall back to
-    // any format that works rather than shipping an unanswerable card.
     if (sample) {
       out.push(sample)
       continue
@@ -311,7 +294,6 @@ function Level02({ api, seed }: LevelProps) {
     api,
   )
 
-  // Apply the recipe step by step, keeping every intermediate for display.
   const steps = useMemo(() => {
     const out: { op: Op | null; value: string; error: boolean }[] = [
       { op: null, value: puzzle.payload, error: false },
@@ -320,7 +302,7 @@ function Level02({ api, seed }: LevelProps) {
     for (const op of recipe) {
       try {
         const next = op.fn(current)
-        // A decode that yields mostly unprintable bytes is a wrong turn, not a crash.
+        // mostly-unprintable output means a wrong operation, not a crash
         const printable = next.replace(/[^\x20-\x7e]/g, '').length / Math.max(1, next.length)
         if (!next || printable < 0.85) {
           out.push({ op, value: next || '(empty)', error: true })

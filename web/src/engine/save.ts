@@ -56,7 +56,7 @@ export function persistSave(data: SaveData): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   } catch {
-    // Private browsing or a full quota. The game is still playable, just not resumable.
+    // private browsing or quota full — playable, just not resumable
   }
 }
 

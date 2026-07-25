@@ -1,12 +1,4 @@
-/**
- * Hash functions, implemented in the open so the player can read the code that
- * produced the digest they are attacking.
- *
- * These are synchronous on purpose. `crypto.subtle` is async and unavailable in
- * non-secure contexts (e.g. opening dist/index.html straight off disk), which
- * would make level definitions needlessly awkward. `sha256Native` is provided
- * for players who want to prove to themselves the implementation is honest.
- */
+// Synchronous on purpose — crypto.subtle is async and unavailable outside secure contexts.
 
 import { bytesToHex, textToBytes } from './ciphers'
 
@@ -113,7 +105,6 @@ const MD5_K = new Uint32Array(
   Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296)),
 )
 
-/** MD5 is here because it is broken; the game uses it to teach why. */
 export function md5(text: string): string {
   const input = textToBytes(text)
   const bitLength = input.length * 8
@@ -176,12 +167,11 @@ export function md5(text: string): string {
 
 /* ---------------------------------------------------------------- utility */
 
-/** Naive salted-hash helper matching the classic `sha256(salt + password)`. */
 export function saltedSha256(salt: string, password: string): string {
   return sha256(salt + password)
 }
 
-/** What a defender-side check looks like: constant-time-ish string compare. */
+/** Constant-time-ish compare. */
 export function digestsMatch(a: string, b: string): boolean {
   const x = a.trim().toLowerCase()
   const y = b.trim().toLowerCase()
@@ -197,7 +187,6 @@ export interface HashIdentification {
   note: string
 }
 
-/** Length-based hash identification — the first move in any cracking session. */
 export function identifyHash(digest: string): HashIdentification | null {
   const clean = digest.trim().replace(/^0x/i, '')
   if (!/^[0-9a-fA-F]+$/.test(clean)) return null

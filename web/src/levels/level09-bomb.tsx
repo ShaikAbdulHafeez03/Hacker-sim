@@ -23,10 +23,7 @@ const WIRE_CSS: Record<WireColor, string> = {
 const SERIAL_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'
 const LOCK_WORDS = ['DETONATE', 'FAILSAFE', 'OVERRIDE', 'DEADLOCK', 'SHUTDOWN', 'BLACKOUT']
 
-/**
- * Four-wire rules, following the Keep Talking and Nobody Explodes manual.
- * Returns the 0-based index of the wire that must be cut.
- */
+/** First matching rule wins; returns the 0-based index of the wire to cut. */
 function solveWires(wires: WireColor[], lastDigitOdd: boolean): number {
   const redIndices = wires.map((w, i) => (w === 'RED' ? i : -1)).filter((i) => i >= 0)
   const yellowCount = wires.filter((w) => w === 'YELLOW').length

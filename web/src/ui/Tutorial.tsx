@@ -1,7 +1,3 @@
-/**
- * First-run interface briefing. Shown once, recallable forever from the topbar
- * so nobody is stuck wondering what a panel is for.
- */
 export function Tutorial({ onClose }: { onClose: () => void }) {
   return (
     <div className="tutorial-backdrop" onClick={onClose} role="presentation">

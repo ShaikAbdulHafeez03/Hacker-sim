@@ -53,7 +53,6 @@ export default function App() {
     document.body.dataset.threat = threat
   }, [mood])
 
-  // Glitch flash: remount a one-shot element whenever the counter changes.
   const [flashKey, setFlashKey] = useState(0)
   useEffect(() => {
     if (glitchKey === 0) return

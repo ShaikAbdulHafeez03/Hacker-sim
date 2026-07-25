@@ -42,7 +42,6 @@ export function Stat({ value, label }: { value: ReactNode; label: string }) {
   )
 }
 
-/** Monospace block with a one-click copy affordance. */
 export function DataBlock({ text, label }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false)
 

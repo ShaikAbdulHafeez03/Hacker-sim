@@ -1,8 +1,4 @@
-/**
- * Number-theory backbone for the public-key levels: RSA and Diffie-Hellman on
- * deliberately small parameters, so the player can factor by hand and see
- * exactly why the real thing needs 2048-bit numbers.
- */
+// RSA / Diffie-Hellman on deliberately small parameters — breakable by hand by design.
 
 export function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint {
   if (modulus === 1n) return 0n
@@ -81,7 +77,7 @@ export function primesBetween(low: number, high: number): number[] {
   return out
 }
 
-/** Trial-division factoring. Fast for the toy moduli used in the game. */
+/** Trial division — fine for the toy moduli used here. */
 export function factorSemiprime(n: bigint): [bigint, bigint] | null {
   if (n < 4n) return null
   for (let i = 2n; i * i <= n; i++) {
@@ -110,10 +106,7 @@ export function rsaKeyFromPrimes(p: bigint, q: bigint, e: bigint): RsaKey | null
 export const rsaEncryptNumber = (m: bigint, e: bigint, n: bigint) => modPow(m, e, n)
 export const rsaDecryptNumber = (c: bigint, d: bigint, n: bigint) => modPow(c, d, n)
 
-/**
- * Character-per-block encoding: A=1 .. Z=26, space=27. Keeps every block far
- * below the modulus so the player can decrypt one number at a time by hand.
- */
+/** A=1 .. Z=26, space=27 — one character per block, always below the modulus. */
 export function textToBlocks(text: string): bigint[] {
   return text
     .toUpperCase()
@@ -156,7 +149,7 @@ export function diffieHellman(
   return { p, g, privateA, privateB, publicA, publicB, shared }
 }
 
-/** Brute-force discrete log — the attack that only works because p is tiny. */
+/** Brute-force discrete log — only feasible because p is tiny. */
 export function discreteLog(g: bigint, target: bigint, p: bigint): bigint | null {
   let value = 1n
   for (let x = 0n; x < p; x++) {

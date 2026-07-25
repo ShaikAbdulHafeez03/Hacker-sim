@@ -16,7 +16,6 @@ export function TraceMeter() {
   )
 }
 
-/** Types NEXUS's latest line out character by character. */
 function useTypewriter(text: string, speed = 22): string {
   const [shown, setShown] = useState('')
   const timerRef = useRef<number>(0)
@@ -79,10 +78,6 @@ export function AIPanel() {
   )
 }
 
-/**
- * Hints cost trace. That is the whole design: help is available, it is never
- * free, and the score at the end remembers.
- */
 export function HintPanel() {
   const revealed = useGame((s) => s.revealedHints)
   const revealHint = useGame((s) => s.revealHint)

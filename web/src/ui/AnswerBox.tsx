@@ -1,19 +1,16 @@
 import { useState, type FormEvent } from 'react'
 
-/** Default comparison: case- and punctuation-insensitive. */
 export const looseNormalise = (value: string): string =>
   value.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
-/** For answers where spacing matters but case does not. */
 export const wordNormalise = (value: string): string =>
   value.trim().toUpperCase().replace(/\s+/g, ' ')
 
 export interface AnswerBoxProps {
   label?: string
   placeholder?: string
-  /** Accepted answer(s). Compared after `normalise`. */
   answer?: string | string[]
-  /** Full custom validation, used instead of `answer` when provided. */
+  /** Overrides `answer` when provided. */
   check?: (raw: string) => boolean
   normalise?: (value: string) => string
   onSolved: () => void
@@ -24,10 +21,6 @@ export interface AnswerBoxProps {
   autoFocus?: boolean
 }
 
-/**
- * The standard "type the flag and hit enter" widget. Levels that need
- * something stranger (wire cutters, payoff matrices) just don't use it.
- */
 export function AnswerBox({
   label = 'decrypted payload',
   placeholder = 'enter answer…',

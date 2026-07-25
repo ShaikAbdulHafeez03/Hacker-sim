@@ -1,19 +1,11 @@
 import * as THREE from 'three'
 
-/**
- * Vance's key: a machined steel cube the player rotates by hand to read its six
- * engraved faces, then presses in sequence.
- *
- * Face textures are drawn at runtime on a 2D canvas — no image or font assets —
- * so the whole prop is self-contained. Imperative and framework-agnostic; React
- * only mounts it and forwards clicks.
- */
+// Vance's key cube. Face textures are drawn at runtime on a 2D canvas — no assets.
 
 export interface ArtifactFace {
   id: string
   /** short engraved token, e.g. '0x2F' */
   glyph: string
-  /** caption engraved beneath the glyph */
   caption: string
 }
 
@@ -118,7 +110,7 @@ function drawFaceTexture(face: ArtifactFace): THREE.CanvasTexture {
     ctx.stroke()
   }
 
-  // The glyph, engraved: dark cut plus a lit edge.
+  // engraved glyph: dark cut plus a lit edge
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = `bold 132px ${MONO}`
@@ -202,7 +194,6 @@ export function createArtifact(container: HTMLElement, options: ArtifactOptions)
   const cube = new THREE.Mesh(geometry, materials)
   scene.add(cube)
 
-  // Faint containment cage so the block reads as an object under inspection.
   const cage = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(3.5, 3.5, 3.5)),
     new THREE.LineBasicMaterial({ color: 0x00ff9c, transparent: true, opacity: 0.14 }),
@@ -236,8 +227,7 @@ export function createArtifact(container: HTMLElement, options: ArtifactOptions)
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1
     raycaster.setFromCamera(pointer, camera)
     const hit = raycaster.intersectObject(cube, false)[0]
-    // On a multi-material mesh the hit face carries the material slot, which is
-    // exactly the face index for a BoxGeometry.
+    // materialIndex is the face index for a BoxGeometry
     return hit?.face ? hit.face.materialIndex : -1
   }
 
@@ -318,7 +308,7 @@ export function createArtifact(container: HTMLElement, options: ArtifactOptions)
         targetRotation = null
       }
     } else if (!dragging) {
-      // Inertia, then a slow idle turn so the object never looks frozen.
+      // inertia, then a slow idle turn
       cube.rotation.y += velocityY
       cube.rotation.x += velocityX
       velocityY *= 0.94
@@ -331,7 +321,6 @@ export function createArtifact(container: HTMLElement, options: ArtifactOptions)
     cage.rotation.copy(cube.rotation)
     cage.scale.setScalar(1 + Math.sin(time * 1.4) * 0.012)
 
-    // Face emphasis: solved rim, hover lift, rejection flash.
     materials.forEach((material, i) => {
       const id = faceIds[i]
       const isSolved = solved.includes(id)

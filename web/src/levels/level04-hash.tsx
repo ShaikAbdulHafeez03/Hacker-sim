@@ -21,8 +21,7 @@ function buildPuzzle(seed: number) {
   const pool = rng.shuffle(COMMON_PASSWORDS.slice(0, 80))
   const salt = rng.pick(SAMPLE_SALTS)
   const adminPassword = pool[0]
-  // Two ordinary users deliberately share a password so the identical digests
-  // are visible in the table — that is the unsalted-hash lesson, shown not told.
+  // two users deliberately share a password so their identical digests show in the table
   const sharedPassword = pool[1]
 
   const accounts: Account[] = [
@@ -54,8 +53,7 @@ function Level04({ api, seed }: LevelProps) {
     api,
   )
 
-  // The dictionary attack, run for real, a few candidates per tick so the
-  // guess-and-compare loop is visible rather than instantaneous.
+  // a few candidates per tick so the attack is visible rather than instantaneous
   useEffect(() => {
     if (!running) return
     const id = window.setInterval(() => {
@@ -96,7 +94,6 @@ function Level04({ api, seed }: LevelProps) {
   const progress = (cursor / COMMON_PASSWORDS.length) * 100
   const rootCracked = cracked[USERS[4]]
 
-  // Digests appearing more than once give away shared passwords for free.
   const digestCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const a of puzzle.accounts) counts.set(a.digest, (counts.get(a.digest) ?? 0) + 1)

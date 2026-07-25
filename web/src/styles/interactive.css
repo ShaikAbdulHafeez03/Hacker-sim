@@ -1,10 +1,5 @@
 /* ==================================================== affordances & story */
 
-/* ---------------------------------------------------------------------
-   Every element the player can click must LOOK clickable before they
-   hover it. Hover confirms; it does not announce.
-   --------------------------------------------------------------------- */
-
 .clickable,
 button:not(:disabled),
 [role='button']:not([aria-disabled='true']),
@@ -13,7 +8,6 @@ input[type='range'] {
   cursor: pointer;
 }
 
-/* Keyboard users get the same signal mouse users get. */
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
@@ -24,7 +18,7 @@ textarea:focus-visible,
   border-radius: var(--radius);
 }
 
-/* A pickable surface: dashed edge at rest, solid + lit on hover. */
+/* dashed edge at rest, solid + lit on hover */
 .pickable {
   position: relative;
   cursor: pointer;
@@ -64,7 +58,6 @@ textarea:focus-visible,
   box-shadow: none;
 }
 
-/* Small pulsing marker that says "yes, this one, press it". */
 .press-cue {
   display: inline-flex;
   align-items: center;
@@ -84,7 +77,7 @@ textarea:focus-visible,
   content: '▸';
 }
 
-/* Instruction strip above any interactive puzzle surface. */
+/* instruction strip above a puzzle surface */
 .action-prompt {
   display: flex;
   align-items: center;
@@ -104,7 +97,6 @@ textarea:focus-visible,
   animation: pulse-glow 1.8s ease-in-out infinite;
 }
 
-/* Matrix cells are buttons that do not look like buttons by default. */
 .matrix-table td.pickable {
   font-size: 13px;
 }
@@ -124,7 +116,6 @@ textarea:focus-visible,
   opacity: 1;
 }
 
-/* Wires: grow and glow under the pointer so the hit target is unmistakable. */
 .wire-strand {
   transition: transform 120ms, filter 120ms, box-shadow 120ms;
 }
@@ -139,7 +130,7 @@ textarea:focus-visible,
   content: '';
 }
 
-/* Level cards used as multiple-choice options. */
+/* multiple-choice option cards */
 .option-card {
   width: 100%;
   text-align: left;
@@ -392,7 +383,7 @@ textarea:focus-visible,
   margin-bottom: 4px;
 }
 
-/* Suggested-tool chips shown inside a level. */
+/* suggested-tool chips inside a level */
 .tool-chip {
   display: inline-flex;
   align-items: center;

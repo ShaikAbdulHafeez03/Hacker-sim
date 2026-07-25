@@ -1,9 +1,3 @@
-/**
- * Game-theory engine. NEXUS is an optimal player: every strategic level in the
- * game is a solved game, and the AI plays its solution. The only way to beat it
- * is to learn the solution too.
- */
-
 export type Move = 'COOPERATE' | 'DEFECT'
 
 export interface Payoff {
@@ -14,10 +8,7 @@ export interface Payoff {
 /** payoff[yourMove][theirMove] */
 export type PayoffMatrix = Record<Move, Record<Move, Payoff>>
 
-/**
- * Classic prisoner's dilemma. Requires T > R > P > S, and 2R > T + S so that
- * sustained cooperation beats alternating exploitation.
- */
+/** Requires T > R > P > S, and 2R > T + S. */
 export const PRISONERS_DILEMMA: PayoffMatrix = {
   COOPERATE: {
     COOPERATE: { you: 3, them: 3 }, // Reward
@@ -137,7 +128,6 @@ export function scoreRound(matrix: PayoffMatrix, yourMove: Move, theirMove: Move
   return matrix[yourMove][theirMove]
 }
 
-/** Runs a full iterated match between two strategies. */
 export function runMatch(
   matrix: PayoffMatrix,
   a: Strategy,
@@ -170,10 +160,7 @@ export interface NashCell {
   theirMove: Move
 }
 
-/**
- * Pure-strategy Nash equilibria: cells where neither player gains by
- * unilaterally switching.
- */
+/** Cells where neither player gains by unilaterally switching. */
 export function findPureNashEquilibria(matrix: PayoffMatrix): NashCell[] {
   const moves: Move[] = ['COOPERATE', 'DEFECT']
   const out: NashCell[] = []
@@ -194,11 +181,6 @@ export function findPureNashEquilibria(matrix: PayoffMatrix): NashCell[] {
 
 /* -------------------------------------------------------------------- nim */
 
-/**
- * Nim, and the reason it belongs in this game: the winning strategy is the XOR
- * of the pile sizes. The player already learned XOR breaking a stream cipher —
- * here the same operation decides a war.
- */
 export function nimSum(piles: readonly number[]): number {
   return piles.reduce((acc, p) => acc ^ p, 0)
 }

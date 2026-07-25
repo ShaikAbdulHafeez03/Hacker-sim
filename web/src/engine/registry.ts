@@ -13,17 +13,8 @@ import level10 from '@/levels/level10-nexus'
 import level11 from '@/levels/level11-artifact'
 import level12 from '@/levels/level12-injection'
 
-/**
- * THE LEVEL REGISTRY.
- *
- * Adding a level is two steps:
- *   1. Create src/levels/levelNN-name.tsx exporting a default LevelDefinition.
- *   2. Import it here and add it to the array below.
- *
- * Order is taken from each level's `index` field, not from array position, so
- * you can insert a level mid-campaign by renumbering indices without touching
- * anything else. Never change a released level's `id` — it is the save key.
- */
+// Order comes from each level's `index` field, not array position.
+// Never change a released level's `id` — it is the save key.
 const REGISTERED: LevelDefinition[] = [
   level01,
   level02,

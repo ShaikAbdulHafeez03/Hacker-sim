@@ -13,7 +13,6 @@ const CATEGORY_ORDER: CodexCategory[] = [
   'Systems',
 ]
 
-/** Renders a codex body line. "> " is a callout, "` " is a code block. */
 function BodyLine({ line }: { line: string }) {
   if (line.startsWith('> ')) return <p className="codex-callout">{line.slice(2)}</p>
   if (line.startsWith('` ')) return <code className="codex-code">{line.slice(2)}</code>
@@ -40,10 +39,6 @@ export function CodexEntryCard({ entry }: { entry: CodexEntry }) {
   )
 }
 
-/**
- * The learning journal. Entries unlock as levels are cleared, so the codex is a
- * record of what the player has actually earned rather than a wiki dump.
- */
 export function Codex({ onBack }: { onBack: () => void }) {
   const unlocked = useGame((s) => s.save.unlockedCodex)
   const [filter, setFilter] = useState<CodexCategory | 'ALL'>('ALL')

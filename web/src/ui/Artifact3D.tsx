@@ -12,11 +12,7 @@ export interface Artifact3DProps {
   height?: number
 }
 
-/**
- * Mounts the artifact scene once and forwards updates through its handle.
- * Callbacks live in refs so the scene never needs rebuilding when a parent
- * re-renders — rebuilding would lose the player's rotation mid-inspection.
- */
+// Callbacks live in refs — rebuilding the scene would lose the player's rotation.
 export function Artifact3D({
   faces,
   solved,

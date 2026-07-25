@@ -1,8 +1,4 @@
-/**
- * Cryptanalysis helpers. These power the in-game analysis tools, which is the
- * point: the player is not guessing, they are running the same statistics a
- * real analyst runs.
- */
+// Statistics behind the in-game cryptanalysis tools.
 
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
@@ -61,7 +57,6 @@ export interface ShiftCandidate {
   preview: string
 }
 
-/** Ranks all 26 Caesar shifts by how English the result looks. */
 export function rankCaesarShifts(ciphertext: string, decoder: (t: string, s: number) => string): ShiftCandidate[] {
   return Array.from({ length: 26 }, (_, shift) => {
     const preview = decoder(ciphertext, -shift)
@@ -69,11 +64,7 @@ export function rankCaesarShifts(ciphertext: string, decoder: (t: string, s: num
   }).sort((a, b) => a.score - b.score)
 }
 
-/**
- * Index of coincidence: probability that two random letters match. English
- * sits near 0.067, uniform random near 0.038. A polyalphabetic cipher pushes
- * the value down; splitting by the right key length pushes it back up.
- */
+/** English sits near 0.067, uniform random near 0.038. */
 export function indexOfCoincidence(text: string): number {
   const clean = lettersOnly(text)
   const n = clean.length
@@ -108,7 +99,6 @@ export function estimateKeyLength(ciphertext: string, maxLength = 12): KeyLength
   return out.sort((a, b) => b.averageIoC - a.averageIoC)
 }
 
-/** Recovers the most likely Vigenere key for an assumed key length. */
 export function guessVigenereKey(ciphertext: string, keyLength: number): string {
   return columns(ciphertext, keyLength)
     .map((col) => {
@@ -136,10 +126,7 @@ export interface RepeatedSequence {
   gaps: number[]
 }
 
-/**
- * Kasiski examination: repeated trigrams in Vigenere ciphertext tend to sit a
- * multiple of the key length apart.
- */
+/** Repeated sequences tend to sit a multiple of the key length apart. */
 export function kasiskiExamination(ciphertext: string, sequenceLength = 3): RepeatedSequence[] {
   const clean = lettersOnly(ciphertext)
   const seen = new Map<string, number[]>()
@@ -160,7 +147,7 @@ export function kasiskiExamination(ciphertext: string, sequenceLength = 3): Repe
     .slice(0, 12)
 }
 
-/** Score for "does this look like readable English?" — used in XOR cribbing. */
+/** Rough "looks like English" score, used in XOR cribbing. */
 export function englishScore(text: string): number {
   let score = 0
   for (const ch of text) {

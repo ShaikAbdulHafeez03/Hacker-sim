@@ -1,9 +1,3 @@
-/**
- * Wordlists used by the cracking levels. Small enough to brute-force in the
- * browser, realistic enough that the lesson lands: the passwords people
- * actually choose are the passwords attackers actually try first.
- */
-
 /** Roughly ordered by real-world frequency in breach corpora. */
 export const COMMON_PASSWORDS: string[] = [
   '123456', 'password', '123456789', '12345678', '12345', 'qwerty', '1234567',
@@ -25,7 +19,7 @@ export const COMMON_PASSWORDS: string[] = [
   'sudo', 'localhost', '127001', 'nullptr', 'infosec', 'redteam', 'blueteam',
 ]
 
-/** Slightly stronger passwords — still crackable, but the player must think. */
+/** Stronger, but still crackable. */
 export const HARDENED_PASSWORDS: string[] = [
   'Tr0ub4dor&3', 'correcthorsebatterystaple', 'P@ssw0rd!', 'Adm1n$2024',
   'N3xu5_C0re', 'gh0st_1n_th3_sh3ll', 'x0r_th3_p14n3t', 'sha256rulez',
@@ -34,26 +28,23 @@ export const HARDENED_PASSWORDS: string[] = [
   'quantum_leap_88', 'silent_runner', 'null_terminated', 'stack_sm4sh',
 ]
 
-/** Salts of the kind a lazy backend hands out. */
 export const SAMPLE_SALTS: string[] = [
   'n3x', 'sys', 'a1b2', 'core', 'zx9', 'root', 'k7q', 'v0id',
 ]
 
-/** Plaintext fragments used as XOR cribs and in the codex examples. */
 export const ENGLISH_CRIBS: string[] = [
   'the', 'and', 'that', 'have', 'for', 'not', 'with', 'you', 'this',
   'but', 'his', 'from', 'they', 'say', 'her', 'she', 'will', 'one',
   'all', 'would', 'there', 'their', 'what', 'about', 'which', 'when',
 ]
 
-/** Words the level generator picks from when it needs a memorable key. */
+/** Pool the level generator draws cipher keys from. */
 export const KEY_WORDS: string[] = [
   'CIPHER', 'SHADOW', 'PHANTOM', 'VECTOR', 'ORACLE', 'ENIGMA', 'BASTION',
   'GHOST', 'RAVEN', 'OBSIDIAN', 'TITAN', 'HYDRA', 'ECHO', 'FALCON',
   'MIDNIGHT', 'GLACIER', 'THUNDER', 'VORTEX', 'ZENITH', 'CRIMSON',
 ]
 
-/** Code names for the fictional systems the player breaks into. */
 export const SYSTEM_NAMES: string[] = [
   'ARC-TERMINAL', 'GRID-NODE-7', 'HELIOS-RELAY', 'VAULT-9', 'ORBITAL-UPLINK',
   'COLDSTORE', 'BLACKSITE-DB', 'MERIDIAN-CORE', 'ASHFALL-ARRAY', 'DEEPWELL',

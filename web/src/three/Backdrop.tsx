@@ -10,10 +10,7 @@ export interface BackdropProps {
   className?: string
 }
 
-/**
- * Mounts the three.js scene once and drives it through its imperative handle.
- * The scene is never recreated on prop changes — React only sends it messages.
- */
+// The scene is never recreated on prop changes — updates go through the handle.
 export function Backdrop({ mood, intensity, pulseKey = 0, className }: BackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<BackdropHandle | null>(null)

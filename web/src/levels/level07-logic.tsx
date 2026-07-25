@@ -21,10 +21,7 @@ interface Circuit {
   description: string
 }
 
-/**
- * Hand-authored circuits rather than generated ones — every variant is checked
- * to have a solution within the IDS threshold.
- */
+// hand-authored — every circuit is checked to have a solution within maxHigh
 export const CIRCUITS: Circuit[] = [
   {
     inputs: ['A', 'B', 'C', 'D', 'E'],

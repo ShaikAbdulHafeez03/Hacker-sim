@@ -5,25 +5,13 @@ import { SectionHeading } from '@/ui/primitives'
 import type { LevelDefinition, LevelProps } from '@/engine/types'
 import { Manual, Objective, StageRail, useIntro } from './_shared'
 
-/**
- * The boss fight.
- *
- * NEXUS no longer runs on rules — it runs on context, pulling in everything on
- * its network each tick and deciding what to do next based on what it read. It
- * cannot fully separate the data it reads from the instructions it follows.
- *
- * So the player does not break in. They write to it. Each round they choose one
- * component of an injected maintenance envelope; NEXUS evaluates the assembled
- * payload and shows its reasoning, which is where the teaching happens.
- */
+// Boss fight — build a prompt-injection envelope one component per round.
 
 interface Component {
   id: string
   label: string
-  /** what this component contributes to the payload text */
   text: string
   correct: boolean
-  /** NEXUS's verdict line when this component is evaluated */
   verdict: string
 }
 

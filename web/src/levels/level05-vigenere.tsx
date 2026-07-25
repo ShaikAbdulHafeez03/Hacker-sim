@@ -29,7 +29,6 @@ export function buildPuzzle(seed: number) {
   return { key, plaintext, ciphertext: vigenereEncrypt(plaintext, key) }
 }
 
-/** Best Caesar shift for one column, plus the runner-up for comparison. */
 function rankColumn(column: string): { shift: number; score: number }[] {
   return Array.from({ length: 26 }, (_, shift) => {
     const decoded = column

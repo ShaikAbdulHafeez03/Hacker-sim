@@ -1,8 +1,4 @@
-/**
- * Deterministic RNG. Every puzzle derives its randomness from a seed so that a
- * given save file always produces the same challenge, and so level authors can
- * regenerate a puzzle by hand when writing hints.
- */
+// Seeded RNG — puzzles must be reproducible from the save's seed, so never Math.random here.
 
 export interface Rng {
   /** float in [0, 1) */
